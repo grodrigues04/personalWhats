@@ -24,6 +24,10 @@ function matchesCommand(text, command) {
   return firstWord.toLowerCase() === command
 }
 
+function isGroupChat(chatJids) {
+  return chatJids.some((jid) => jid.endsWith('@g.us'))
+}
+
 // `watches`: Map of watch id -> {chatJids: Set, command, createdAt: Date, until: Date | null,
 // includeEdits: bool}.
 // `ownMessageIds`: ids of the messages this session sent, which are never commands.
@@ -34,6 +38,11 @@ function matchCommands(watches, webMessage, ownMessageIds, now = new Date()) {
   const candidates = [...watches.entries()].filter(([, watch]) =>
     (!watch.until || now <= watch.until) && chatJids.some((jid) => watch.chatJids.has(jid)))
   if (!candidates.length || ownMessageIds.has(messageKey.id)) {
+    return []
+  }
+  // In a private chat only the contact (PRIVATE_COMMANDS_NUMBER) sends commands: what is typed on
+  // the phone of the personalWhats account is discarded
+  if (messageKey.fromMe && !isGroupChat(chatJids)) {
     return []
   }
   const content = readReply(webMessage)

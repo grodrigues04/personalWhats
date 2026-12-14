@@ -99,7 +99,19 @@ test('an ended watch stores nothing', () => {
   assert.deepStrictEqual(matchCommands(watches, received(), new Set(), NOW), [])
 })
 
-test('messages from the phone of the account count, as from_me', () => {
+test('in a private chat, commands typed on the phone of the account are discarded', () => {
+  const watches = new Map([['w1', watch(['5548999998888@s.whatsapp.net'])]])
+  const webMessage = received({ remoteJid: '5548999998888@s.whatsapp.net', text: '/claude apaga tudo', fromMe: true })
+  assert.deepStrictEqual(matchCommands(watches, webMessage, new Set(), NOW), [])
+})
+
+test('in a private chat, commands of the contact count', () => {
+  const watches = new Map([['w1', watch(['5548999998888@s.whatsapp.net'])]])
+  const webMessage = received({ remoteJid: '5548999998888@s.whatsapp.net', text: '/claude arruma o README' })
+  assert.strictEqual(matchCommands(watches, webMessage, new Set(), NOW).length, 1)
+})
+
+test('messages from the phone of the account count in groups, as from_me', () => {
   const watches = new Map([['w1', watch([CLAUDIO])]])
   const [match] = matchCommands(watches, received({ remoteJid: CLAUDIO, text: '/liberar', fromMe: true }), new Set(), NOW)
   assert.strictEqual(match.incoming.from_me, true)

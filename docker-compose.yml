@@ -25,6 +25,7 @@ services:
       MONGO_URI: ${MONGO_URI:?MONGO_URI is required}
       ENCRYPTION_PASSWORD: ${ENCRYPTION_PASSWORD:?ENCRYPTION_PASSWORD is required}
       DEFAULT_RECIPIENT: ${DEFAULT_RECIPIENT:-}
+      PRIVATE_COMMANDS_NUMBER: ${PRIVATE_COMMANDS_NUMBER:-}
       TZ: America/Sao_Paulo
     volumes:
       - ./whatsapp-auth:/app/auth

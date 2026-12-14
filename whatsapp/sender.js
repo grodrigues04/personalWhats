@@ -48,6 +48,8 @@ const MAX_ERROR_LENGTH = 500
 const MONGO_URI = process.env.MONGO_URI
 const MONGO_DATABASE = process.env.MONGO_DATABASE || 'personal_whats'
 const DEFAULT_RECIPIENT = (process.env.DEFAULT_RECIPIENT || '').trim()
+// The only number whose private chat can be watched for commands (Gustavo's personal number)
+const PRIVATE_COMMANDS_NUMBER = (process.env.PRIVATE_COMMANDS_NUMBER || '').trim()
 const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_SECONDS || 5) * 1000
 const MAX_ATTEMPTS = Number(process.env.MAX_ATTEMPTS || 5)
 const RETRY_DELAY_MS = Number(process.env.RETRY_DELAY_SECONDS || 60) * 1000
@@ -377,7 +379,15 @@ async function resolveWatchChatJids(chat) {
   if (address.endsWith('@g.us')) {
     return [address]
   }
-  return findChatJids(await resolveRecipient(address))
+  // Private chats: commands only from PRIVATE_COMMANDS_NUMBER, never from any other contact
+  if (!PRIVATE_COMMANDS_NUMBER) {
+    throw new Error('escuta de conversa privada e PRIVATE_COMMANDS_NUMBER não definido')
+  }
+  const recipientJid = await resolveRecipient(address)
+  if (recipientJid !== await resolveRecipient(PRIVATE_COMMANDS_NUMBER)) {
+    throw new Error('conversa privada só pode ser escutada no número PRIVATE_COMMANDS_NUMBER')
+  }
+  return findChatJids(recipientJid)
 }
 
 // Reads the active watches of MongoDB. New ones are resolved; stopped or ended ones are dropped

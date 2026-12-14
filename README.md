@@ -27,7 +27,7 @@ Nenhum dos dois expõe porta, exceto a página do QR code em `http://localhost:3
 ## Configuração
 
 ```bash
-cp .env.example .env   # MONGO_URI, ENCRYPTION_PASSWORD, DEFAULT_RECIPIENT
+cp .env.example .env   # MONGO_URI, ENCRYPTION_PASSWORD, DEFAULT_RECIPIENT, PRIVATE_COMMANDS_NUMBER
 docker compose up -d --build
 docker compose logs -f
 ```
@@ -37,6 +37,8 @@ docker compose logs -f
   subir de novo: mensagens criptografadas com a senha antiga serão rejeitadas.
 - `DEFAULT_RECIPIENT`: número (DDI + DDD + número) ou JID de grupo (`...@g.us`) usado quando a
   mensagem não tem destinatário.
+- `PRIVATE_COMMANDS_NUMBER`: único número cuja conversa privada pode ser escutada por comandos
+  (o número pessoal do Gustavo). Vazio: nenhuma conversa privada é escutada.
 - Primeira conexão: abra `http://localhost:3010` e escaneie o QR code em *Aparelhos conectados*.
   A sessão fica em `whatsapp-auth/` (nunca commitar).
 - Nova versão da interface: `docker compose build --no-cache validator && docker compose up -d`.
@@ -86,8 +88,13 @@ Para projetos que recebem comandos pelo WhatsApp (interface `watch_chat`, `watch
 - Num chat com escuta, só mensagens que começam com `/` são olhadas, e com `command` só esse
   comando. Elas são gravadas, criptografadas, em `incoming` (uma vez por mensagem e escuta,
   TTL de 30 dias). Todo o resto é descartado sem ser lido nem logado.
-- Mensagens enviadas pelo próprio personalWhats nunca são comandos. As escritas no celular da
-  conta contam (`from_me`).
+- Mensagens enviadas pelo próprio personalWhats nunca são comandos.
+- **Conversa privada:** só a do `PRIVATE_COMMANDS_NUMBER` (o número pessoal do Gustavo) pode ser
+  escutada; uma escuta de qualquer outro contato não é ativada. Outras pessoas podem mandar
+  mensagem para o número do personalWhats, mas nada da conversa delas é lido, nem comandos. Ali,
+  o que for digitado no celular do chip do personalWhats (`from_me`) também não conta.
+- **Grupos:** contam os comandos de qualquer participante, inclusive os digitados no celular do
+  chip (`from_me`). O número do personalWhats precisa estar no grupo.
 - Um comando gravado por uma escuta não é usado como resposta de `expect_unique_reply`.
 - Edições (evento `messages.update` do Baileys) só valem para escutas com `include_edits`: se o
   texto novo ainda é comando da escuta, ele é gravado como uma mensagem nova em `incoming`, com
