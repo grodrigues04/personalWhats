@@ -105,6 +105,18 @@ test('messages from the phone of the account count, as from_me', () => {
   assert.strictEqual(match.incoming.from_me, true)
 })
 
+test('a command of a contact chat that arrives by LID quotes the phone number', () => {
+  const watches = new Map([['w1', watch(['5548999998888@s.whatsapp.net', '78284486361103@lid'])]])
+  const webMessage = {
+    key: { remoteJid: '78284486361103@lid', remoteJidAlt: '5548999998888@s.whatsapp.net', id: 'IN1', fromMe: false },
+    pushName: 'Gustavo',
+    message: { conversation: '/claude arruma o README' },
+    messageTimestamp: 1767268830,
+  }
+  const [match] = matchCommands(watches, webMessage, new Set(), NOW)
+  assert.strictEqual(match.incoming.quote.chat_jid, '5548999998888@s.whatsapp.net')
+})
+
 test('every watch of the chat gets the command', () => {
   const watches = new Map([['w1', watch([SQUEAKER])], ['w2', watch([SQUEAKER], '/prompt')]])
   assert.deepStrictEqual(matchCommands(watches, received(), new Set(), NOW).map((match) => match.watchId), ['w1', 'w2'])

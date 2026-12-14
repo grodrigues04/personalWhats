@@ -77,6 +77,15 @@ function buildEditMessageId(messageUpdate) {
   return `edit:${messageUpdate.key.id}:${Number(messageUpdate.update.messageTimestamp || 0)}`
 }
 
+// A contact chat can arrive by LID; the interface only accepts the phone number as recipient, so
+// replies and reactions to the command go to remoteJidAlt when there is one
+function findQuoteChatJid(messageKey) {
+  if (messageKey.remoteJid?.endsWith('@lid') && messageKey.remoteJidAlt) {
+    return messageKey.remoteJidAlt
+  }
+  return messageKey.remoteJid
+}
+
 function buildIncoming(webMessage, text) {
   const messageKey = webMessage.key
   const senderJid = messageKey.participant || messageKey.participantAlt || messageKey.remoteJid
@@ -86,7 +95,7 @@ function buildIncoming(webMessage, text) {
     sender_jid: senderJid || null,
     from_me: Boolean(messageKey.fromMe),
     quote: {
-      chat_jid: messageKey.remoteJid,
+      chat_jid: findQuoteChatJid(messageKey),
       message_id: messageKey.id,
       participant: messageKey.participant || null,
       from_me: Boolean(messageKey.fromMe),
